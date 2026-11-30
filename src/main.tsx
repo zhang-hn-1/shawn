@@ -345,6 +345,7 @@ function ProjectDetailPage() {
           <h1>{project.title}</h1>
           <p className="lead">{project.summary}</p>
           {project.highlight ? <span className="showcase-card__highlight">{project.highlight}</span> : null}
+          {project.id === "riceguard" && <p><a className="button button--primary" href="./riceguard/">打开稻影知微监测工作台 ↗</a></p>}
           <ProjectMeta project={project} />
         </div></div>
         <div className="article__sections">{project.sections.map((section) => <section className="article-section" key={section.title}><h2>{section.title}</h2><Paragraphs text={section.body} /></section>)}</div>

@@ -1,0 +1,26 @@
+{
+  "captured": "2026-11-30T23:11:06+08:00",
+  "samples": [
+    {
+      "filename": "leaf-reference-1.jpg",
+      "top1_class_cn": "健康水稻",
+      "inference_ms": 9.3,
+      "top1_confidence": 0.9902,
+      "device": "RK3588 NPU Core 0+1+2"
+    },
+    {
+      "filename": "leaf-reference-2.jpg",
+      "top1_class_cn": "稻瘟病",
+      "inference_ms": 20.98,
+      "top1_confidence": 1.0,
+      "device": "RK3588 NPU Core 0+1+2"
+    },
+    {
+      "filename": "leaf-reference-3.jpg",
+      "top1_class_cn": "褐斑病",
+      "inference_ms": 7.06,
+      "top1_confidence": 0.9995,
+      "device": "RK3588 NPU Core 0+1+2"
+    }
+  ]
+}
