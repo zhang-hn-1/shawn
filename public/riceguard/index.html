@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132c24">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f26">
 <title>稻影知微 · 现场监测</title>
 <link rel="stylesheet" href="./monitor.css"><script type="module" src="./monitor.js"></script>
 </head>
 <body>
-<header><div class="bar"><a class="brand" href="../#/projects/riceguard">稻影知微 <small>RiceGuard</small></a><span>浙江 · 杭州</span></div></header>
+<header><div class="bar">
+<a class="brand" href="#/rk3588"><span aria-hidden="true" class="leafmark">❧</span>稻影知微 <small>RiceGuard</small></a>
+<nav id="areas" aria-label="工作区"></nav>
+</div></header>
 <main>
-<div class="heading"><div><p class="eyebrow">RK3588　/　水稻病害监测</p><h1>现场监测工作台</h1></div>
-<nav aria-label="真机操作"><a class="action" id="live">连接真实板卡 ↗</a><a class="action secondary" id="consult">进入专家会诊 ↗</a></nav></div>
-<div class="grid">
-<section class="viewer" aria-label="板端实测记录">
-<div class="photo"><img id="leaf" alt="水稻叶片实测样本" src="./leaf-reference-1.jpg"><span class="source">板端实测回放</span></div>
-<div class="reading" aria-live="polite"><div><small>识别结果</small><h2 id="label">载入中…</h2></div><dl><div><dt>置信度</dt><dd id="confidence">—</dd></div><div><dt>推理耗时</dt><dd id="latency">—</dd></div></dl></div>
-</section>
-<aside><h2>叶片样本</h2><div id="samples" role="group" aria-label="切换实测样本"></div><div class="node"><small>推理设备</small><p id="device">—</p><small>记录时间（北京时间）</small><p id="date">—</p></div></aside>
-</div><p class="access" id="availability" role="status">真机识别与会诊需使用现场工作台账号。</p>
+<div class="subbar"><nav id="tabs" aria-label="当前工作区页面"></nav><span>浙江 · 杭州</span></div>
+<div class="heading"><div><p id="section"></p><h1 id="title">水稻现场监测</h1></div>
+<div class="connection"><span id="connection" role="status">正在检查网关</span><a id="live" class="primary" hidden></a></div></div>
+<div id="content"></div>
+<footer><a href="../#/projects/riceguard">返回主站项目页 ↗</a><a href="#/settings">连接设置</a></footer>
 </main></body></html>
