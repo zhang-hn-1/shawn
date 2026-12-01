@@ -27,6 +27,28 @@ const rows = entries => `<ul class="rows">${entries.map(entry => `<li>${entry}</
 const stamp = date => new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",dateStyle:"medium",timeStyle:"medium"}).format(new Date(date));
 let samples, devices, captured, activeRoute = "rk3588", selected = 0, plot = "P01", filter = "all";
 let connection = {state:"checking"}, checking = false;
+let registeredOrigin = "", loadedAddressAt = 0;
+const isGateway = value => typeof value === "string" && /^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com$/.test(value);
+
+async function readRegisteredOrigin() {
+  if (registeredOrigin && Date.now() - loadedAddressAt < 120000) return;
+  for (const url of ["https://raw.githubusercontent.com/zhang-hn-1/shawn/riceguard-endpoint/connection.json","./connection.json"]) {
+    const abort = new AbortController();
+    const timer = setTimeout(()=>abort.abort(),2500);
+    try {
+      const response = await fetch(url,{cache:"no-store",signal:abort.signal});
+      if (response.ok) {
+        const {origin} = await response.json();
+        if (isGateway(origin)) {
+          registeredOrigin=origin;
+          loadedAddressAt=Date.now();
+          return;
+        }
+      }
+    } catch { /* Fall back to the last address in this release. */ }
+    finally { clearTimeout(timer); }
+  }
+}
 const titles = {rk3588:"水稻现场监测", live:"叶片影像巡检", identify:"影像与症状识别", history:"板端诊断档案"};
 const stateText = {checking:"正在检查网关",available:"真机网关可连接",online:"板端 NPU 在线",unreachable:"板端暂不可达",unknown:"连接状态待确认"};
 
@@ -41,6 +63,12 @@ function applyConnection() {
     link.href = new URL("/" + activeRoute,connection.origin).href;
     link.textContent = activeRoute === "rk3588" ? "进入真机采集 ↗" : "进入板端" + (areas.flatMap(a=>a[1]).find(p=>p[0]===activeRoute)?.[1] || "工作台") + " ↗";
   } else link.removeAttribute("href");
+  const manual = el("manualGateway");
+  if (manual) {
+    manual.hidden = connection.state !== "unknown" || !registeredOrigin;
+    if (!manual.hidden) manual.href = registeredOrigin+"/rk3588";
+    else manual.removeAttribute("href");
+  }
   if (el("probe")) el("probe").disabled = checking;
   if (el("connectionDetail")) el("connectionDetail").textContent = badge.textContent;
 }
@@ -59,6 +87,7 @@ async function checkConnection() {
     connection = ok ? data : {state:data.state === "unreachable" ? "unreachable" : "unknown"};
   } catch { connection = {state:"unknown"}; }
   finally { clearTimeout(timer); checking=false; applyConnection(); }
+  if (connection.state === "unknown") { await readRegisteredOrigin(); applyConnection(); }
 }
 
 function sampleLink(page,i,label) { return routeLink(page+"?sample="+(i+1),label); }
@@ -117,7 +146,7 @@ function markup() {
     case "devices":
       return card("设备登记",stats()+'<div class="filters">'+Object.entries({all:"全部",...kinds}).map(([k,v])=>`<button data-kind="${k}" aria-pressed="${filter===k}">${v}</button>`).join("")+'</div>'+equipment(devices.filter(d=>filter==="all"||d.kind===filter)));
     case "settings":
-      return grid(card("板端连接",'<p id="connectionDetail"></p><button id="probe">重新检测</button>'),
+      return grid(card("板端连接",'<p id="connectionDetail"></p><button id="probe">重新检测</button> <a id="manualGateway" class="linkbtn" hidden>手动访问已登记网关 ↗</a>'),
         card("现场电脑",'<p>连接板卡的电脑可通过本机转发进入采集或会诊。</p><div class="actions"><a class="linkbtn" href="http://127.0.0.1:8000/rk3588?source=pc">现场采集 ↗</a><a class="linkbtn" href="http://127.0.0.1:8000/consult">现场会诊 ↗</a></div>'));
   }
 }
