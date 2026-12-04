@@ -14,25 +14,25 @@ export default async function status(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") return res.status(405).end();
   let origin = defaults.origin;
-  let fieldMonitor = defaults.fieldMonitor === true;
   try {
-    const config = await fetch(pointer, {signal: AbortSignal.timeout(2200), redirect: "error"});
+    const config = await fetch(pointer + "?refresh=" + Math.floor(Date.now() / 30000), {
+      cache: "no-store", signal: AbortSignal.timeout(2200), redirect: "error"
+    });
     if (config.ok) {
       const current = await config.json();
-      if (validOrigin(current.origin)) {
-        origin = current.origin;
-        fieldMonitor = current.fieldMonitor === true;
-      }
+      if (validOrigin(current.origin)) origin = current.origin;
     }
   } catch { /* The bundled address remains available when GitHub is unreachable. */ }
   if (!validOrigin(origin)) return res.status(503).json({state:"unknown"});
   try {
-    const probe = await fetch(origin + "/api/v1/rk3588/telemetry", {
-      redirect: "error", signal: AbortSignal.timeout(3500), headers: {Accept:"application/json"}
-    });
+    const options = {redirect: "error", signal: AbortSignal.timeout(3500), headers: {Accept:"application/json"}};
+    const field = fetch(origin + "/field-monitor", options).catch(() => null);
+    const probe = await fetch(origin + "/api/v1/rk3588/telemetry", options);
     // A protected presentation gateway challenges before it forwards to the board.
     // Only authenticated telemetry can verify the NPU itself.
     if (probe.status === 401 && /^Basic(?:\s|$)/i.test(probe.headers.get("www-authenticate") || "")) {
+      const response = await field;
+      const fieldMonitor = response?.status === 401 && response.headers.get("X-RiceGuard-Field-Monitor") === "1";
       return res.json({state:"available", origin, fieldMonitor});
     }
     if (probe.ok && probe.headers.get("content-type")?.includes("application/json")) {
