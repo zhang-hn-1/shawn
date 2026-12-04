@@ -18,6 +18,8 @@ const notes = [
 const kinds = {edge:"边缘节点", camera:"摄像头", env_sensor:"环境传感"};
 const statusApi = location.hostname === "zhang-hn-1.github.io"
   ? "https://shawn-nine.vercel.app/api/riceguard-status" : "/api/riceguard-status";
+const localCockpit = "http://127.0.0.1:18986";
+const localCapture = "http://127.0.0.1:18988/";
 const el = id => document.getElementById(id);
 const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const routeLink = (route, label) => `<a class="linkbtn" href="#/${route}">${esc(label)} →</a>`;
@@ -60,8 +62,9 @@ function applyConnection() {
   const link = el("live");
   link.hidden = !usable;
   if (usable) {
-    link.href = new URL("/" + activeRoute,connection.origin).href;
-    link.textContent = activeRoute === "rk3588" ? "进入真机采集 ↗" : "进入板端" + (areas.flatMap(a=>a[1]).find(p=>p[0]===activeRoute)?.[1] || "工作台") + " ↗";
+    const showMonitor = connection.fieldMonitor === true && ["rk3588", "live", "history"].includes(activeRoute);
+    link.href = new URL(showMonitor ? "/field-monitor" : "/" + activeRoute, connection.origin).href;
+    link.textContent = showMonitor ? "打开真机视频与留图 ↗" : activeRoute === "rk3588" ? "进入真机采集 ↗" : "进入板端" + (areas.flatMap(a=>a[1]).find(p=>p[0]===activeRoute)?.[1] || "工作台") + " ↗";
   } else link.removeAttribute("href");
   const manual = el("manualGateway");
   if (manual) {
@@ -113,15 +116,20 @@ function equipment(list) {
   return rows(list.map(d=>`<div class="grow"><b>${esc(d.name)}</b><small>${esc(d.id)} · ${esc(kinds[d.kind])}</small></div>
     <a href="#/map?plot=${esc(d.plotId)}">${esc(d.plotId)}</a>`));
 }
+function fieldWorkflow() {
+  return card("现场联调", '<p>Windows 摄像头采集画面，RK3588 执行识别。已配对的手机可查看实时预览、照片和简报。</p>' +
+    '<p>先双击 Windows 的 RiceGuard 快捷方式。摄像头开始采集后，可在电脑端查看自动留图状态或手动保存待复核画面。</p>' +
+    `<div class="actions"><a class="linkbtn" href="${localCockpit}/rk3588?source=pc">打开电脑采集 ↗</a><a class="linkbtn" href="${localCapture}">打开留图面板 ↗</a></div>`);
+}
 function markup() {
   const s = samples[selected];
   const date = stamp(captured);
   const meta = `<p class="meta">${esc(s.device)}<br>实测于 ${esc(date)}（北京时间）</p>`;
   switch(activeRoute) {
     case "rk3588":
-      return grid(viewer(),card("叶片影像识别",samplePicker()+meta+sampleLink("identify",selected,"查看诊断详情")));
+      return fieldWorkflow()+grid(viewer(),card("叶片影像识别",samplePicker()+meta+sampleLink("identify",selected,"查看诊断详情")));
     case "live":
-      return grid(card("巡检影像",records()),card("巡检来源",'<p>本次归档包含三张送入 RK3588 的叶片影像。</p>'+meta+routeLink("history","查看本批次记录")));
+      return fieldWorkflow()+grid(card("巡检影像",records()),card("巡检来源",'<p>本次归档包含三张送入 RK3588 的叶片影像。</p>'+meta+routeLink("history","查看本批次记录")));
     case "identify":
       return grid(viewer(),card("影像复核",samplePicker()+`<h3>${notes[selected][0]}</h3><p>${notes[selected][1]}</p>`+sampleLink("consult",selected,"准备会诊材料")));
     case "consult":
@@ -147,7 +155,7 @@ function markup() {
       return card("设备登记",stats()+'<div class="filters">'+Object.entries({all:"全部",...kinds}).map(([k,v])=>`<button data-kind="${k}" aria-pressed="${filter===k}">${v}</button>`).join("")+'</div>'+equipment(devices.filter(d=>filter==="all"||d.kind===filter)));
     case "settings":
       return grid(card("板端连接",'<p id="connectionDetail"></p><button id="probe">重新检测</button> <a id="manualGateway" class="linkbtn" hidden>手动访问已登记网关 ↗</a>'),
-        card("现场电脑",'<p>连接板卡的电脑可通过本机转发进入采集或会诊。</p><div class="actions"><a class="linkbtn" href="http://127.0.0.1:8000/rk3588?source=pc">现场采集 ↗</a><a class="linkbtn" href="http://127.0.0.1:8000/consult">现场会诊 ↗</a></div>'));
+        fieldWorkflow());
   }
 }
 

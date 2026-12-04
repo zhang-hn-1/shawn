@@ -14,11 +14,15 @@ export default async function status(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") return res.status(405).end();
   let origin = defaults.origin;
+  let fieldMonitor = defaults.fieldMonitor === true;
   try {
     const config = await fetch(pointer, {signal: AbortSignal.timeout(2200), redirect: "error"});
     if (config.ok) {
-      const current = (await config.json()).origin;
-      if (validOrigin(current)) origin = current;
+      const current = await config.json();
+      if (validOrigin(current.origin)) {
+        origin = current.origin;
+        fieldMonitor = current.fieldMonitor === true;
+      }
     }
   } catch { /* The bundled address remains available when GitHub is unreachable. */ }
   if (!validOrigin(origin)) return res.status(503).json({state:"unknown"});
@@ -29,12 +33,12 @@ export default async function status(req, res) {
     // A protected presentation gateway challenges before it forwards to the board.
     // Only authenticated telemetry can verify the NPU itself.
     if (probe.status === 401 && /^Basic(?:\s|$)/i.test(probe.headers.get("www-authenticate") || "")) {
-      return res.json({state:"available", origin});
+      return res.json({state:"available", origin, fieldMonitor});
     }
     if (probe.ok && probe.headers.get("content-type")?.includes("application/json")) {
       const telemetry = await probe.json();
       if (telemetry.is_real_hardware === true && telemetry.inference_engine?.npu_accelerated === true) {
-        return res.json({state:"online", origin});
+        return res.json({state:"online", origin, fieldMonitor:false});
       }
     }
     return res.json({state:"unreachable"});
