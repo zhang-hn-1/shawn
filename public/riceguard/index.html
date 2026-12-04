@@ -4,13 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="水稻病虫害监测与诊断" />
-    <link rel="preload" href="./fonts/rice-field-heavy-ui.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./fonts/field-type.css" />
     <title>稻影知微</title>
-    <script type="module" crossorigin src="./assets/index-CvmoJhSF.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/react-B6pK2yao.js">
-    <link rel="modulepreload" crossorigin href="./assets/antd-CeADLiWK.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-Dy-vdkj7.css">
+    <script type="module">
+      const customHost = ["www.rushan.zj.cn", "rushan.zj.cn"].includes(location.hostname);
+      const release = customHost ? "https://shawn-nine.vercel.app/riceguard/" : document.baseURI;
+      function loadLink(rel, path, as) {
+        const link = document.createElement("link");
+        link.rel = rel;
+        if (as) link.as = as;
+        link.crossOrigin = "anonymous";
+        link.href = new URL(path, release);
+        document.head.append(link);
+      }
+      loadLink("preload", "./fonts/rice-field-heavy-ui.woff2", "font");
+      loadLink("stylesheet", "./fonts/field-type.css");
+      loadLink("stylesheet", "./assets/index-Dy-vdkj7.css");
+      loadLink("modulepreload", "./assets/react-B6pK2yao.js");
+      loadLink("modulepreload", "./assets/antd-CeADLiWK.js");
+      import(new URL("./assets/index-CvmoJhSF.js", release).href).catch(() => {
+        document.getElementById("root").textContent = "工作台暂未加载成功，请刷新重试。";
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
