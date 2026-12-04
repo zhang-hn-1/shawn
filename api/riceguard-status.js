@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 
 const defaults = JSON.parse(readFileSync(new URL("../public/riceguard/connection.json", import.meta.url), "utf8"));
-const allowedOrigins = new Set(["https://zhang-hn-1.github.io", "https://shawn-nine.vercel.app"]);
+const allowedOrigins = new Set([
+  "https://zhang-hn-1.github.io",
+  "https://shawn-nine.vercel.app",
+  "https://www.rushan.zj.cn",
+  "https://rushan.zj.cn",
+]);
 const pointer = "https://raw.githubusercontent.com/zhang-hn-1/shawn/riceguard-endpoint/connection.json";
 
 export function validOrigin(value) {
